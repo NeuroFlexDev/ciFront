@@ -1,3 +1,4 @@
+import PasswordInput from '@/Components/PasswordInput';
 import {
   createContext,
   useContext,
@@ -173,6 +174,7 @@ function CompanyWorkspace() {
     name: string;
     username: string;
     password: string;
+    reset?: boolean;
   } | null>(null);
   const [copiedAccess, setCopiedAccess] = useState(false);
   const [revealAccess, setRevealAccess] = useState(false);
@@ -345,7 +347,7 @@ function CompanyWorkspace() {
       <Toast message={message} onClose={() => setMessage('')} />
       {createdAccount && (
         <BusinessDialog
-          title={t('Аккаунт создан')}
+          title={t(createdAccount.reset ? 'Пароль обновлён' : 'Аккаунт создан')}
           description={t(
             'Передайте данные для входа лично. После закрытия окна пароль больше не показывается.',
           )}
@@ -485,9 +487,8 @@ function CompanyWorkspace() {
                 <p>{t('От 3 до 64 латинских букв, цифр, точек, дефисов или подчёркиваний.')}</p>
                 <label>
                   {t('Пароль сотрудника')}
-                  <input
+                  <PasswordInput
                     required
-                    type='password'
                     minLength={12}
                     maxLength={128}
                     autoComplete='new-password'
@@ -1010,6 +1011,16 @@ function CompanyWorkspace() {
                             new_password: resetPassword,
                             expected_auth_version: person.auth_version,
                           });
+                          setCreatedAccount({
+                            id: person.id,
+                            name: person.full_name || person.username!,
+                            username: person.username!,
+                            password: resetPassword,
+                            reset: true,
+                          });
+                          setCopiedAccess(false);
+                          setRevealAccess(false);
+                          setManaging(null);
                           setResetPassword('');
                           setMessage(t('Пароль обновлён. Передайте новый пароль сотруднику.'));
                         });
@@ -1020,8 +1031,7 @@ function CompanyWorkspace() {
                       </p>
                       <label>
                         {t('Новый пароль сотрудника')}
-                        <input
-                          type='password'
+                        <PasswordInput
                           autoComplete='new-password'
                           required
                           minLength={12}

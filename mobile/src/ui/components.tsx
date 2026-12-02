@@ -112,30 +112,59 @@ export function Card({
 }
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   const [focused, setFocused] = useState(false);
+  const [visible, setVisible] = useState(false);
   return (
     <View style={{ gap: 8 }}>
       <Txt size={13} muted>
         {label}
       </Txt>
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={c.dim}
-        {...props}
-        onFocus={(event) => {
-          setFocused(true);
-          props.onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          props.onBlur?.(event);
-        }}
-        style={[
-          s.input,
-          props.multiline && { minHeight: 128, textAlignVertical: 'top' },
-          focused && { borderColor: c.lime },
-          props.style,
-        ]}
-      />
+      <View style={{ position: 'relative' }}>
+        <TextInput
+          accessibilityLabel={label}
+          placeholderTextColor={c.dim}
+          {...props}
+          secureTextEntry={Boolean(props.secureTextEntry && !visible)}
+          autoCapitalize={props.secureTextEntry ? 'none' : props.autoCapitalize}
+          autoCorrect={props.secureTextEntry ? false : props.autoCorrect}
+          onFocus={(event) => {
+            setFocused(true);
+            props.onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            props.onBlur?.(event);
+          }}
+          style={[
+            s.input,
+            props.multiline && { minHeight: 128, textAlignVertical: 'top' },
+            focused && { borderColor: c.lime },
+            props.style,
+            props.secureTextEntry && { paddingRight: 100 },
+          ]}
+        />
+        {props.secureTextEntry && (
+          <Pressable
+            accessibilityRole='button'
+            accessibilityLabel={visible ? 'Скрыть пароль' : 'Показать пароль'}
+            accessibilityState={{ selected: visible }}
+            onPress={() => setVisible(!visible)}
+            style={{
+              position: 'absolute',
+              right: 4,
+              top: 0,
+              bottom: 0,
+              minWidth: 88,
+              minHeight: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Txt size={12} style={{ color: c.lime }}>
+              {visible ? 'Скрыть' : 'Показать'}
+            </Txt>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }

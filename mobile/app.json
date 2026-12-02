@@ -2,7 +2,7 @@
   "expo": {
     "name": "Lernium",
     "slug": "lernium",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "scheme": "lernium",
     "orientation": "default",
     "userInterfaceStyle": "dark",

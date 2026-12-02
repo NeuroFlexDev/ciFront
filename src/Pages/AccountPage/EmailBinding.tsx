@@ -1,3 +1,4 @@
+import PasswordInput from '@/Components/PasswordInput';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/auth/useAuth';
 import { useLocale } from '@/i18n/useLocale';
@@ -121,8 +122,7 @@ export default function EmailBinding() {
             </label>
             <label>
               {t('Текущий пароль')}
-              <input
-                type='password'
+              <PasswordInput
                 autoComplete='current-password'
                 required
                 maxLength={128}

@@ -1,3 +1,4 @@
+import PasswordInput from '@/Components/PasswordInput';
 import { UserRound, Globe2, Mail, Pencil } from 'lucide-react';
 import { isAdminSurface } from '@/shared/surface';
 import { useLocale } from '@/i18n/useLocale';
@@ -294,8 +295,7 @@ export default function AccountPage() {
                 <form onSubmit={password}>
                   <label>
                     {t('Текущий пароль')}
-                    <input
-                      type='password'
+                    <PasswordInput
                       autoComplete='current-password'
                       required
                       value={oldPassword}
@@ -304,8 +304,7 @@ export default function AccountPage() {
                   </label>
                   <label>
                     {t('Новый пароль')}
-                    <input
-                      type='password'
+                    <PasswordInput
                       autoComplete='new-password'
                       minLength={12}
                       maxLength={128}

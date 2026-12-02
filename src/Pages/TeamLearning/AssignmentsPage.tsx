@@ -1,4 +1,5 @@
 import AssignmentRules, { type RuleOverrides } from './AssignmentRules';
+import DateTimeField from '@/Components/DateTimeField';
 import { useRoleNames } from './useRoleNames';
 import { useLocale } from '@/i18n/useLocale';
 import { useState } from 'react';
@@ -178,14 +179,11 @@ export default function AssignmentsPage() {
                       ))}
                     </select>
                   </label>
-                  <label className={s.field}>
-                    {t('Срок прохождения')}
-                    <input
-                      type='datetime-local'
-                      value={draft.due}
-                      onChange={(e) => setDraft({ ...draft, due: e.target.value })}
-                    />
-                  </label>
+                  <DateTimeField
+                    label={t('Срок прохождения')}
+                    value={draft.due}
+                    onChange={(due) => setDraft({ ...draft, due })}
+                  />
                 </div>
                 <p className={s.muted}>
                   {t('Опубликовано:') + ' '}

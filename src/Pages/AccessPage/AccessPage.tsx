@@ -1,3 +1,4 @@
+import PasswordInput from '@/Components/PasswordInput';
 import AuthStory from '../AuthPage/AuthStory';
 import { useLocale } from '@/i18n/useLocale';
 import LanguageSwitch from '@/Components/LanguageSwitch';
@@ -75,9 +76,8 @@ export default function AccessPage({ reset = false }: { reset?: boolean }) {
                 <>
                   <label>
                     {t('Новый пароль')}
-                    <input
+                    <PasswordInput
                       disabled={busy}
-                      type='password'
                       autoComplete='new-password'
                       minLength={12}
                       maxLength={128}
@@ -89,9 +89,8 @@ export default function AccessPage({ reset = false }: { reset?: boolean }) {
                   </label>
                   <label>
                     {t('Повторите пароль')}
-                    <input
+                    <PasswordInput
                       disabled={busy}
-                      type='password'
                       autoComplete='new-password'
                       minLength={12}
                       maxLength={128}

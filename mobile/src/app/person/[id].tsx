@@ -81,6 +81,18 @@ export default function PersonDetail() {
               }}
             />
           )}
+          {person.id !== user?.id &&
+            person.username &&
+            person.is_active &&
+            !person.organization_removed_at && (
+              <PersonPassword
+                key={`password-${scope}-${person.id}`}
+                person={person}
+                onSaved={() => {
+                  void people.refetch();
+                }}
+              />
+            )}
           {!person.organization_removed_at &&
             ['member', 'candidate'].includes(person.organization_role) && (
               <>
@@ -191,6 +203,69 @@ export default function PersonDetail() {
       )}
       {confirmation && <ConfirmSheet value={confirmation} onClose={() => setConfirmation(null)} />}
     </Page>
+  );
+}
+
+function PersonPassword({ person, onSaved }: { person: Person; onSaved: () => void }) {
+  const [password, setPassword] = useState(''),
+    [issued, setIssued] = useState(''),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState<unknown>(null);
+  async function save() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.request(`/business/employees/${person.id}/password`, 'POST', {
+        new_password: password,
+        expected_auth_version: person.auth_version,
+      });
+      setIssued(password);
+      setPassword('');
+      onSaved();
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <Txt size={20}>Пароль участника</Txt>
+      <Txt muted size={13}>
+        Сохранённый пароль посмотреть нельзя. Если участник его забыл, задайте новый. После смены
+        пароля ему понадобится войти снова.
+      </Txt>
+      {issued ? (
+        <>
+          <Txt>Пароль обновлён. Передайте его участнику лично.</Txt>
+          <Field label='Выданный пароль' value={issued} secureTextEntry editable={false} />
+          <Txt muted size={13}>
+            После закрытия этого экрана пароль больше не показывается.
+          </Txt>
+          <Button title='Закрыть данные для входа' secondary onPress={() => setIssued('')} />
+        </>
+      ) : (
+        <>
+          <Field
+            label='Новый пароль (от 12 символов)'
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete='new-password'
+            maxLength={128}
+            editable={!busy}
+          />
+          <Button
+            title='Задать новый пароль'
+            busy={busy}
+            disabled={password.length < 12}
+            onPress={() => void save()}
+          />
+        </>
+      )}
+      {!!error && <ErrorState error={error} />}
+    </>
   );
 }
 
