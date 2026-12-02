@@ -8,6 +8,7 @@ export default function NewPerson() {
     [name, setName] = useState(''),
     [username, setUsername] = useState(''),
     [password, setPassword] = useState(''),
+    [issuedPassword, setIssuedPassword] = useState(''),
     [role, setRole] = useState('member'),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>(null),
@@ -22,6 +23,7 @@ export default function NewPerson() {
         password,
         role,
       });
+      setIssuedPassword(password);
       setPassword('');
       setCreated(true);
       await queryClient.invalidateQueries({ queryKey: [scope] });
@@ -42,7 +44,18 @@ export default function NewPerson() {
             Передайте участнику заданный пароль безопасным способом. Он сможет войти в приложение
             или веб-платформу с этим логином.
           </Txt>
-          <Button title='Вернуться к команде' onPress={() => router.replace('/team')} />
+          <Field label='Выданный пароль' value={issuedPassword} editable={false} secureTextEntry />
+          <Txt muted size={13}>
+            Пароль доступен только на этом экране. После закрытия его можно будет только заменить
+            новым.
+          </Txt>
+          <Button
+            title='Вернуться к команде'
+            onPress={() => {
+              setIssuedPassword('');
+              router.replace('/team');
+            }}
+          />
         </Card>
       ) : (
         <Card>

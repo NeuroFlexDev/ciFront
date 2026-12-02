@@ -1,3 +1,4 @@
+import PasswordInput from '@/Components/PasswordInput';
 import { useLocale } from '@/i18n/useLocale';
 import { useAuth } from '@/auth/useAuth';
 import type { AuthResponse } from '@/auth/auth-context';
@@ -158,8 +159,7 @@ export default function InvitePage() {
                     <form className={styles.form} onSubmit={signIn}>
                       <label>
                         {t('Пароль существующего аккаунта')}
-                        <input
-                          type='password'
+                        <PasswordInput
                           required
                           maxLength={128}
                           autoComplete='current-password'
@@ -192,10 +192,9 @@ export default function InvitePage() {
                   </label>
                   <label>
                     {t('Придумайте пароль')}
-                    <input
+                    <PasswordInput
                       disabled={busy}
                       required
-                      type='password'
                       minLength={12}
                       maxLength={128}
                       autoComplete='new-password'
