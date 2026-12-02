@@ -32,6 +32,7 @@ export default function DateTimeField({
     setOpen(true);
   }
   function commit(selectedDay = day) {
+    if (!selectedDay || !time) return;
     onChange(`${selectedDay}T${time}`);
     setOpen(false);
   }

@@ -480,6 +480,35 @@ it('creates an employee with login and password without requiring email or persi
   expect(screen.getByLabelText('Пароль сотрудника')).toHaveValue('');
 });
 
+it('keeps a successful password reset visible only until the receipt is closed', async () => {
+  const get = vi.mocked(api.get).getMockImplementation()!;
+  vi.mocked(api.get).mockImplementation(async (path, ...args) => {
+    const response = await get(path, ...args);
+    if (path.includes('/employees'))
+      (response.data as { items: { username?: string }[] }).items[0].username = 'qa.employee';
+    return response;
+  });
+  vi.mocked(api.post).mockResolvedValue({ data: {} });
+  open('/company?tab=employees');
+  fireEvent.click(await screen.findByRole('button', { name: 'Настроить доступ: Иван' }));
+  fireEvent.change(screen.getByLabelText('Новый пароль сотрудника'), {
+    target: { value: 'New-QA-Password-12' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Задать новый пароль' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Пароль обновлён' });
+  expect(api.post).toHaveBeenCalledWith('/business/employees/2/password', {
+    new_password: 'New-QA-Password-12',
+    expected_auth_version: 4,
+  });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Показать пароль' }));
+  expect(within(dialog).getByLabelText('Пароль')).toHaveValue('New-QA-Password-12');
+  expect(JSON.stringify(localStorage)).not.toContain('New-QA-Password-12');
+  expect(JSON.stringify(sessionStorage)).not.toContain('New-QA-Password-12');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Закрыть окно' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Настроить доступ: Иван' }));
+  expect(screen.getByLabelText('Новый пароль сотрудника')).toHaveValue('');
+});
+
 it('shows reporting line and lets the owner edit a name without replacing membership', async () => {
   vi.mocked(api.patch).mockResolvedValue({ data: { user_id: 2, full_name: 'Иван Петров' } });
   open('/company?tab=employees');
