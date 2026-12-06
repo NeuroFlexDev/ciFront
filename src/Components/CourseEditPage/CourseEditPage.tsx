@@ -1107,12 +1107,13 @@ export default function CourseEditPage() {
             </p>
           )}
         </div>
-        {user?.organization_role === 'owner' && !user.is_admin && (
+        {user && ['owner', 'admin', 'manager'].includes(user.organization_role ?? '') && !user.is_admin && (
           <details>
-            <summary>{t('Экспорт опубликованной версии: PDF и ZIP')}</summary>
+            <summary>{t(user.organization_role === 'owner' ? 'Экспорт опубликованной версии: PDF и ZIP' : 'Экспорт опубликованной версии: PDF')}</summary>
             <CourseTransferPanel
               key={`${id}:${version}:${publicationRefresh}`}
               courseId={Number(id)}
+              pdfOnly={user.organization_role !== 'owner'}
             />
           </details>
         )}

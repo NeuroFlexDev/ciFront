@@ -26,6 +26,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   localStorage.clear();
   mocks.generation++;
+  user.organization_role = "owner";
   setDraftOwner(++user.id);
   transfers = { items: [], total: 0 };
   transferError = null;
@@ -60,6 +61,20 @@ async function page() {
   fireEvent.click(screen.getByText("Экспорт опубликованной версии: PDF и ZIP"));
   return text;
 }
+
+it("lets managers download a published PDF without offering ZIP or private keys", async () => {
+  user.organization_role = "manager";
+  transfers = { items: [published], total: 1 };
+  const get = mocks.get.getMockImplementation()!;
+  mocks.get.mockImplementation((path: string) => get(path.replace("&format=pdf", "")));
+  render(<MemoryRouter initialEntries={["/courses/7/edit"]}><Routes><Route path="/courses/:id/edit" element={<CourseEditPage />} /></Routes></MemoryRouter>);
+  fireEvent.click(await screen.findByText("Экспорт опубликованной версии: PDF"));
+  fireEvent.change(await screen.findByRole("combobox", { name: "Версия для передачи" }), { target: { value: "91" } });
+  expect(screen.getByRole("button", { name: "Скачать PDF курса" })).toBeDisabled();
+  expect(screen.queryByRole("option", { name: /ZIP/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("checkbox", { name: /закрытые ключи/ })).not.toBeInTheDocument();
+  expect(mocks.get).toHaveBeenCalledWith(transferPath + "&format=pdf");
+});
 
 it("refreshes the mounted export panel after publish and loads the exact new immutable version without reloading editor data", async () => {
   await page();

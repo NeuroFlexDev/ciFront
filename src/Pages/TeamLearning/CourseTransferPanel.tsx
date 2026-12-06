@@ -18,13 +18,13 @@ type Version = {
   source_count: number;
 };
 
-export default function CourseTransferPanel({ courseId }: { courseId?: number }) {
+export default function CourseTransferPanel({ courseId, pdfOnly = false }: { courseId?: number; pdfOnly?: boolean }) {
   const { t } = useLocale();
   const [offset, setOffset] = useState(0);
   const query = useLearningData<{ items: Version[]; total: number }>(
-    `/team/course-transfers?offset=${offset}&limit=20${courseId ? `&course_id=${courseId}` : ""}`,
+    `/team/course-transfers?offset=${offset}&limit=20${courseId ? `&course_id=${courseId}` : ""}${pdfOnly ? "&format=pdf" : ""}`,
   );
-  const [format, setFormat] = useState<ExportFormat>(courseId ? "pdf" : "zip");
+  const [format, setFormat] = useState<ExportFormat>(pdfOnly || courseId ? "pdf" : "zip");
   const [selected, setSelected] = useState<Version | null>(null);
   const [sources, setSources] = useState(true),
     [keys, setKeys] = useState(false),
@@ -43,8 +43,8 @@ export default function CourseTransferPanel({ courseId }: { courseId?: number })
       const file = await exportCourse(format, {
         course_version_id: selected.course_version_id,
         snapshot_sha256: selected.snapshot_sha256,
-        include_sources: sources,
-        include_answer_keys: keys,
+        include_sources: !pdfOnly && sources,
+        include_answer_keys: !pdfOnly && keys,
         confirm_transfer: confirmed,
         confirm_private_materials: privateConfirmed,
       });
@@ -76,7 +76,7 @@ export default function CourseTransferPanel({ courseId }: { courseId?: number })
       <div className={e.heading}><span className={e.eyebrow}>LERNIUM · EXPORT</span><h2>{t("Экспорт курса")}</h2></div>
       <p className={s.muted}>
         {t(
-          "Скачайте фирменный PDF для чтения или ZIP для передачи курса и оригиналов. Экспортируется выбранная опубликованная версия. Участники, их ответы и результаты сюда не входят.",
+          pdfOnly ? "Скачайте фирменный PDF опубликованной версии для чтения. Ответы сотрудников, результаты, оригиналы документов и закрытые ключи ответов в него не входят." : "Скачайте фирменный PDF для чтения или ZIP для передачи курса и оригиналов. Экспортируется выбранная опубликованная версия. Участники, их ответы и результаты сюда не входят.",
         )}
       </p>
       {query.loading && !query.data && <LoadingState />}
@@ -106,11 +106,11 @@ export default function CourseTransferPanel({ courseId }: { courseId?: number })
                   setPrivateConfirmed(false); setError(null); setNotice("");
                 }}>
                   <option value="pdf">{t("PDF — готовый учебный документ")}</option>
-                  <option value="zip">{t("ZIP — курс, данные и оригиналы")}</option>
+                  {!pdfOnly && <option value="zip">{t("ZIP — курс, данные и оригиналы")}</option>}
                 </select>
               </label>
               <p className={e.formatInfo}>{t(format === "pdf"
-                ? "Обложка, содержание, иллюстрации, схемы, формулы и таблицы. Оригиналы приложений доступны в ZIP."
+                ? pdfOnly ? "Обложка, содержание, иллюстрации, схемы, формулы и таблицы." : "Обложка, содержание, иллюстрации, схемы, формулы и таблицы. Оригиналы приложений доступны в ZIP."
                 : "Читаемый Markdown, структурированные данные, изображения, манифест и SHA-256. Оригиналы — по вашему выбору.")}</p>
               <label className={s.field}>
                 {t("Версия для передачи")}
@@ -163,7 +163,7 @@ export default function CourseTransferPanel({ courseId }: { courseId?: number })
                     />
                     {t("Включить закреплённые оригиналы материалов")}
                   </label>}
-                  <label className={s.row}>
+                  {!pdfOnly && <label className={s.row}>
                     <input
                       type="checkbox"
                       checked={keys}
@@ -176,7 +176,7 @@ export default function CourseTransferPanel({ courseId }: { courseId?: number })
                     {t(
                       "Включить закрытые ключи ответов для передачи преподавателю",
                     )}
-                  </label>
+                  </label>}
                   {keys && (
                     <label className={s.notice}>
                       <input
