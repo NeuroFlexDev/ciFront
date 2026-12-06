@@ -105,9 +105,10 @@ it("invalidates approved preflight when returning autofill changes its checked s
   expect(
     readDraft<{ request_id: string }>("generation:82")?.value.request_id,
   ).toBe("stable-original-key");
-  fireEvent.click(
-    screen.getByRole("button", { name: "Сохранить и продолжить →" }),
-  );
+  const save = screen.getByRole("button", { name: "Сохранить и продолжить →" });
+  await waitFor(() => expect(save).toBeEnabled());
+  // Flush the complete save + preflight chain before inspecting the new route.
+  await act(async () => { fireEvent.click(save); });
   await screen.findByRole("button", { name: "Сгенерировать курс" });
   sourceUpdated = true;
   fireEvent.click(screen.getByRole("button", { name: "Изменить настройки" }));
